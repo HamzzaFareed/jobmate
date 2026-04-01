@@ -1,0 +1,9 @@
+Hamza Fareed
+Software Developer
+
+Skills:
+- Python
+- Machine Learning
+- NLP
+- Flask
+- Git

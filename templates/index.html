@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JobMate: Smart Resume Matcher</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
+</head>
+<body>
+  <div class="container py-5">
+    <div class="text-center mb-5">
+      <h1 class="display-5 fw-bold text-primary">🚀 JobMate</h1>
+      <p class="lead text-muted">Smarter Resume Matching Made Easy</p>
+    </div>
+
+    <form id="matchForm" method="POST" action="/" enctype="multipart/form-data" class="bg-white p-5 rounded shadow-sm border">
+      <div class="mb-4">
+        <label for="resume" class="form-label fw-semibold">📄 Upload Your Resume</label>
+        <input type="file" class="form-control" id="resume" name="resume" accept=".pdf,.docx,.txt" required>
+      </div>
+
+      <div class="mb-4">
+        <label for="job_description" class="form-label fw-semibold">📝 Paste Job Description</label>
+        <textarea class="form-control" id="job_description" name="job_description" rows="6" required placeholder="Paste the job description here..."></textarea>
+      </div>
+
+      <div class="d-flex align-items-center">
+        <button type="submit" id="submitBtn" class="btn btn-primary px-4">
+          🔍 Match
+        </button>
+        <div id="loadingSpinner" class="spinner-border text-primary ms-3" role="status" style="display:none;">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+      </div>
+    </form>
+
+    {% if name or email or score or suggestions or matched_skills %}
+    <div id="results" class="card mt-5 p-4 border-0 shadow-lg">
+      <h3 class="mb-3 text-secondary">🎯 Result Summary</h3>
+
+      {% if name %}
+        <p><strong>👤 Candidate:</strong> {{ name }}</p>
+      {% endif %}
+      {% if email %}
+        <p><strong>📧 Email:</strong> <a href="mailto:{{ email }}">{{ email }}</a></p>
+      {% endif %}
+      {% if score %}
+        <p><strong>✅ Match Score:</strong> <span class="badge bg-success fs-6">{{ score }} / 100</span></p>
+      {% endif %}
+
+      {% if matched_skills %}
+  <h5 class="mt-4">✅ Matched Skills:</h5>
+  <ul class="list-group list-group-flush mb-3">
+    {% for skill in matched_skills %}
+      <li class="list-group-item text-dark">✔️ {{ skill }}</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+
+
+      {% if suggestions %}
+        <h5 class="mt-4">📌 Suggestions to Improve:</h5>
+        <ul class="list-group list-group-flush">
+          {% for suggestion in suggestions %}
+            <li class="list-group-item">{{ suggestion }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const form = document.getElementById('matchForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const spinner = document.getElementById('loadingSpinner');
+    const fileInput = document.getElementById('resume');
+    const results = document.getElementById('results');
+
+    form.addEventListener('submit', function (e) {
+      const allowedExtensions = /\.(pdf|docx|txt)$/i;
+      const filePath = fileInput.value;
+
+      if (!allowedExtensions.exec(filePath)) {
+        e.preventDefault();
+        alert('Please upload a .pdf, .docx, or .txt file only.');
+        fileInput.value = '';
+        return false;
+      }
+
+      spinner.style.display = 'inline-block';
+      submitBtn.disabled = true;
+    });
+
+    form.addEventListener('input', () => {
+      if (results) results.style.display = 'none';
+    });
+  </script>
+</body>
+</html>
